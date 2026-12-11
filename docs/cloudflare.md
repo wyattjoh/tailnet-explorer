@@ -47,7 +47,7 @@ The stock entry derives `VITE_EXPLORER_PREVIEWS`, the `PREVIEWS` KV binding, and
 
    ```sh
    bun alchemy profile create <profile>
-   bun alchemy profile edit --profile <profile> --add cloudflare
+   bun alchemy profile edit --profile <profile> --add Cloudflare
    ```
 
 2. Create a Cloudflare Access self-hosted application covering the viewer hostname and all its paths, with an Allow policy for the intended identities. Use a custom hostname if you want a separate direct-Worker test; attach the custom hostname to the Worker after deploying. Copy the Access team's hostname and the application's AUD tag into `.env.cloudflare`. Use the five read scopes above, set `EXPLORER_AUTH=access`, keep `EXPLORER_DEV_FIXTURE=false`, and leave previews off for the first deployment.
