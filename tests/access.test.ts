@@ -2,11 +2,9 @@ import { describe, expect, it, mock } from "bun:test";
 import worker, { createExplorerWorker } from "../src/worker.ts";
 import { accessDenial, forbidden, authorizeRequest } from "../src/access.ts";
 import { allowedLogins } from "../src/auth-config.ts";
+import { accessSigner } from "./fixtures/access-signing.ts";
 
 const allowed = allowedLogins("admin@github, admin@passkey");
-
-const base64url = (binary: string) =>
-  btoa(binary).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 
 const accessWorker = (team: string) => ({
   env: {
@@ -21,48 +19,6 @@ const accessWorker = (team: string) => ({
       headers: { "Cf-Access-Jwt-Assertion": jwt },
     }),
 });
-
-const accessSigner = async (kid: string) => {
-  const pair = await crypto.subtle.generateKey(
-    {
-      name: "RSASSA-PKCS1-v1_5",
-      modulusLength: 2048,
-      publicExponent: new Uint8Array([1, 0, 1]),
-      hash: "SHA-256",
-    },
-    true,
-    ["sign", "verify"],
-  );
-  return {
-    jwk: { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid },
-    token: async (
-      env: ReturnType<typeof accessWorker>["env"],
-      claims: Record<string, unknown> = {},
-      corruptSignature = false,
-    ) => {
-      const header = base64url(JSON.stringify({ alg: "RS256", kid }));
-      const payload = base64url(
-        JSON.stringify({
-          iss: `https://${env.EXPLORER_ACCESS_TEAM_DOMAIN}`,
-          aud: env.EXPLORER_ACCESS_AUD,
-          exp: Math.floor(Date.now() / 1000) + 60,
-          email: "admin@example.test",
-          ...claims,
-        }),
-      );
-      const input = `${header}.${payload}`;
-      const signature = new Uint8Array(
-        await crypto.subtle.sign(
-          "RSASSA-PKCS1-v1_5",
-          pair.privateKey,
-          new TextEncoder().encode(input),
-        ),
-      );
-      if (corruptSignature) signature[0] = signature[0]! ^ 1;
-      return `${input}.${base64url(String.fromCharCode(...signature))}`;
-    },
-  };
-};
 
 const withKeyFetch = async (
   fetchKeys: (url: string, init?: RequestInit) => Promise<Response>,
@@ -236,21 +192,42 @@ describe("authorizeRequest", () => {
     });
   });
 
-  it("rejects redirects when fetching Access signing keys", async () => {
-    const { env, request } = accessWorker("redirect");
-    const signing = await accessSigner("redirect-key");
-    const fetchKeys = mock(async (_url: string, init?: RequestInit) =>
-      init?.redirect === "error"
-        ? Response.redirect("https://other.example.test/keys")
-        : Response.json({ keys: [signing.jwk] }),
-    );
-    await withKeyFetch(fetchKeys, async () => {
-      expect(
-        (await worker.fetch(request(await signing.token(env)), env)).status,
-      ).toBe(403);
-      expect(fetchKeys).toHaveBeenCalledTimes(1);
-    });
-  });
+  it.each([
+    ["redirect", 302],
+    ["upstream-error", 502],
+    ["opaque", 0],
+  ] as const)(
+    "denies the %s JWKS response without a second request",
+    async (team, status) => {
+      const { env, request } = accessWorker(team);
+      const signing = await accessSigner(`${team}-key`);
+      // A valid key in a non-ok response must not be trusted.
+      const response =
+        status === 0
+          ? Response.error()
+          : Response.json(
+              { keys: [signing.jwk] },
+              {
+                status,
+                headers: { Location: "https://other.example.test/keys" },
+              },
+            );
+      const fetchKeys = mock(
+        async (_url: string, _init?: RequestInit) => response,
+      );
+      await withKeyFetch(fetchKeys, async () => {
+        expect(
+          (await worker.fetch(request(await signing.token(env)), env)).status,
+        ).toBe(403);
+        expect(fetchKeys.mock.calls).toEqual([
+          [
+            `https://${env.EXPLORER_ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`,
+            { redirect: "manual" },
+          ],
+        ]);
+      });
+    },
+  );
 
   it("does not share pending JWKS fetches between cold Worker requests", async () => {
     const { env, request } = accessWorker("concurrent");
@@ -315,7 +292,7 @@ describe("authorizeRequest", () => {
       ).toBe(200);
       expect(fetchKeys).toHaveBeenCalledWith(
         `https://${env.EXPLORER_ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`,
-        { redirect: "error" },
+        { redirect: "manual" },
       );
       const invalid = [
         ["forged signature", await token(env, {}, true)],

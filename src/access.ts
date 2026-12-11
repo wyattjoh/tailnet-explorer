@@ -137,7 +137,9 @@ const getSigningKey = async (
 
   // A cache miss may be key rotation. Fetch once and do not retry a fresh miss.
   // Workers subrequests belong to the current request. Only share resolved keys.
-  const response = await fetch(url, { redirect: "error" });
+  // Workerd supports manual redirects; never fetch keys from a redirect target.
+  const response = await fetch(url, { redirect: "manual" });
+  // Non-ok includes both 3xx and opaque redirects (status 0).
   if (!response.ok) throw new Error("Could not load Access signing keys");
   const body: unknown = await response.json();
   if (

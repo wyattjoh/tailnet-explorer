@@ -251,11 +251,12 @@ describe("tailscaleApiSource", () => {
   });
 
   test.each([
-    ["/api/v2/oauth/token", 503],
-    ["/api/v2/tailnet/-/devices", 502],
+    ["/api/v2/oauth/token", 307, 503],
+    ["/api/v2/tailnet/-/devices", 307, 502],
+    ["/api/v2/tailnet/-/devices", 0, 502],
   ] as const)(
-    "does not follow upstream redirects from %s",
-    async (path, status) => {
+    "does not follow or retry upstream redirects from %s (status %i)",
+    async (path, upstreamStatus, status) => {
       const origin = "https://api.tailscale.com";
       const destination = "https://unexpected.example.test";
       const requests: Request[] = [];
@@ -266,10 +267,12 @@ describe("tailscaleApiSource", () => {
       ) => {
         const request = new Request(input, init);
         requests.push(request);
-        if (new URL(request.url).pathname === path)
-          return Response.redirect(destination + "/redirect", 307);
-        if (new URL(request.url).origin !== origin)
-          throw new Error("Cross-origin request");
+        const url = new URL(request.url);
+        if (url.pathname === path)
+          return upstreamStatus === 0
+            ? Response.error()
+            : Response.redirect(destination + "/redirect", upstreamStatus);
+        if (url.origin !== origin) throw new Error("Cross-origin request");
         return api.fetch(input, init);
       }) as typeof globalThis.fetch;
       const response = await getGraph(
@@ -281,14 +284,15 @@ describe("tailscaleApiSource", () => {
       );
       expect(response.status).toBe(status);
       expect(
-        requests.some((request) => new URL(request.url).pathname === path),
-      ).toBe(true);
-      expect(
-        requests.every((request) => new URL(request.url).origin === origin),
-      ).toBe(true);
-      expect(requests.every((request) => request.redirect === "error")).toBe(
+        requests.filter(({ url }) => new URL(url).pathname === path),
+      ).toHaveLength(1);
+      expect(requests.every(({ url }) => new URL(url).origin === origin)).toBe(
         true,
       );
+      expect(requests.every(({ redirect }) => redirect === "manual")).toBe(
+        true,
+      );
+      if (status === 503) expect(requests).toHaveLength(1);
       expect(await response.text()).not.toContain("fixture-secret");
     },
   );

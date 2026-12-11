@@ -4,6 +4,7 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
 import { PolicyFromHujson } from "./policy.ts";
 import {
   SnapshotError,
@@ -258,17 +259,24 @@ export const tailscaleApiSource = (
     const url = new URL(input instanceof Request ? input.url : input);
     if (url.origin !== origin)
       throw new Error("Unexpected Tailscale API origin.");
-    // A redirect must never replay the OAuth client's secret or bearer token.
-    const response = await (options.fetch ?? globalThis.fetch)(input, {
+    // Workerd does not support redirect: "error". Never replay credentials.
+    return (options.fetch ?? globalThis.fetch)(input, {
       ...init,
-      redirect: "error",
+      redirect: "manual",
     });
-    // Also fail closed for a transport that returns rather than follows 3xx.
-    if (response.status >= 300 && response.status < 400)
-      throw new Error("Unexpected Tailscale API redirect.");
-    return response;
   }) as typeof globalThis.fetch;
-  const http = FetchHttpClient.layer.pipe(
+  // Reject redirects (including opaque status 0) as HTTP status failures, not
+  // transport failures the SDK would retry. Let the SDK classify other errors.
+  const http = Layer.effect(
+    HttpClient.HttpClient,
+    Effect.map(
+      HttpClient.HttpClient,
+      HttpClient.filterStatus(
+        (status) => status !== 0 && (status < 300 || status >= 400),
+      ),
+    ),
+  ).pipe(
+    Layer.provide(FetchHttpClient.layer),
     Layer.provide(Layer.succeed(FetchHttpClient.Fetch, fetchTailscale)),
   );
   // Built per read, never shared: workerd drops a promise created by one
