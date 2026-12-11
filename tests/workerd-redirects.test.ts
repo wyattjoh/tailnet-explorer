@@ -1,6 +1,7 @@
 import { test } from "bun:test";
 import { cp, mkdir, mkdtemp } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = resolve(import.meta.dir, "..");
 
@@ -20,10 +21,8 @@ test("OAuth and Access requests use workerd Fetch without following redirects", 
   );
   const result = Bun.spawnSync(
     [
-      join(root, "node_modules/.bin/workerd"),
+      fileURLToPath(import.meta.resolve("workerd/bin/workerd")),
       "test",
-      "-I",
-      join(root, "node_modules"),
       "workerd-redirects.capnp",
       "regression",
     ],

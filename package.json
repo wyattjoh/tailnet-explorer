@@ -28,7 +28,8 @@
     "oxfmt": "0.76.0",
     "oxlint": "1.91.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "workerd": "1.20261117.1"
   },
   "overrides": {
     "@effect/platform-bun": "4.2.1",
