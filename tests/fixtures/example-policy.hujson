@@ -1,0 +1,11 @@
+{
+  "tagOwners": {
+    "tag:web": ["autogroup:admin"],
+  },
+  "grants": [
+    { "src": ["autogroup:admin"], "dst": ["tag:web"], "ip": ["tcp:443"] },
+  ],
+  "tests": [
+    { "src": "autogroup:admin", "accept": ["tag:web:443"], "deny": ["tag:web:22"] },
+  ],
+}

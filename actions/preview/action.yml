@@ -1,0 +1,43 @@
+name: Tailnet Explorer policy preview
+description: Upload a same-repository policy change to the Explorer and upsert its PR comment; remove the preview on close.
+inputs:
+  explorer-url:
+    description: Trusted HTTPS base URL of the Explorer deployment.
+    required: true
+  preview-token:
+    description: Bearer token configured for preview writes on the Explorer.
+    required: true
+  policy-path:
+    description: Repository-relative path to the policy as it exists in the PR head.
+    default: policy.hujson
+  access-client-id:
+    description: Optional Cloudflare Access service token client ID; supply with access-client-secret.
+  access-client-secret:
+    description: Optional Cloudflare Access service token secret; supply with access-client-id.
+runs:
+  using: composite
+  steps:
+    - id: setup
+      if: >-
+        github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.fork == false &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.repo.full_name == github.repository &&
+        github.event.repository.id > 0 &&
+        github.event.pull_request.head.repo.id == github.event.repository.id &&
+        github.event.pull_request.base.repo.id == github.event.repository.id
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version: "1.4.5"
+    - name: Sync policy preview
+      if: steps.setup.outcome == 'success'
+      shell: bash
+      env:
+        PREVIEW_ACTION_PATH: ${{ github.action_path }}
+        PREVIEW_GITHUB_TOKEN: ${{ github.token }}
+        PREVIEW_EXPLORER_URL: ${{ inputs.explorer-url }}
+        PREVIEW_TOKEN: ${{ inputs.preview-token }}
+        PREVIEW_POLICY_PATH: ${{ inputs.policy-path }}
+        PREVIEW_ACCESS_CLIENT_ID: ${{ inputs.access-client-id }}
+        PREVIEW_ACCESS_CLIENT_SECRET: ${{ inputs.access-client-secret }}
+      run: bun --no-env-file --no-install "$PREVIEW_ACTION_PATH/github.ts"

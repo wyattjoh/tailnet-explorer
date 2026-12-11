@@ -1,0 +1,303 @@
+/* The Focus page: the home page's chrome, full height. The device rail, the centre (title row, filter ribbon, canvas, legend bar) and the details column share the window. */
+
+.shell {
+  height: 100dvh;
+}
+.focus-layout {
+  /* `--nav-size` is the dragged width, written by the rail's ResizeHandle. */
+  --left: clamp(
+    var(--nav-min-width),
+    var(--nav-size, var(--nav-width)),
+    var(--nav-max-width)
+  );
+  /* `--details-size` is the dragged width, written by the details column's ResizeHandle. */
+  --right: clamp(
+    var(--details-min-width),
+    var(--details-size, var(--details-width)),
+    var(--details-max-width)
+  );
+  display: grid;
+  height: 100%;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  min-height: 0;
+  transition: grid-template-columns 0.22s ease;
+}
+.focus-layout[data-devices="folded"] {
+  --left: var(--nav-width-collapsed);
+}
+/* The rail is the home page's; folding it leaves its icon column (its own collapsed styles). */
+.focus-layout > .sidebar {
+  min-width: 0;
+  overflow: hidden;
+}
+.focus-layout[data-details="folded"] {
+  --right: 0px;
+}
+.focus-layout[data-resizing],
+.shell[data-resizing] .focus-layout {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-layout {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .shell {
+    height: auto;
+  }
+  .focus-layout {
+    --left: 0px;
+    --right: 0px;
+    height: auto;
+    grid-template-rows: minmax(40rem, 100dvh);
+  }
+  .focus-layout > .sidebar {
+    border-width: 0;
+  }
+  .focus-layout .resize-handle {
+    display: none;
+  }
+}
+
+.centre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--fog);
+  overflow: hidden;
+}
+.canvas-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.canvas[data-panning="true"] .canvas-svg {
+  cursor: grabbing;
+}
+/* What a focus move leaves behind, fading out; never a target. */
+.ghosts {
+  pointer-events: none;
+}
+/* What a focus move fades as a whole (sceneMotion.ts animates `--fade`). */
+.guides,
+.loops,
+.departures {
+  opacity: var(--fade);
+}
+.guide {
+  fill: none;
+  stroke: var(--guide);
+  stroke-dasharray: var(--guide-dash);
+}
+.ticks {
+  fill: none;
+  stroke: var(--tick);
+}
+.canvas-trace {
+  position: absolute;
+  top: var(--canvas-gap);
+  left: var(--canvas-gap);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  padding: var(--space-1) var(--space-2);
+}
+/* The minimap with the zoom controls under it, at the canvas's bottom right. */
+.canvas-hud {
+  position: absolute;
+  right: var(--canvas-gap);
+  bottom: var(--canvas-gap);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  width: var(--minimap-width);
+}
+.canvas-hud .zoom-controls {
+  max-width: 100%;
+}
+.minimap {
+  width: 100%;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-popup);
+}
+.minimap[data-dragging="true"] {
+  cursor: grabbing;
+}
+.minimap-placeholder {
+  height: var(--minimap-height);
+  background: var(--rule);
+}
+.minimap svg {
+  display: block;
+  width: 100%;
+  height: var(--minimap-height);
+}
+.minimap-ring {
+  fill: none;
+  stroke: var(--guide);
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.minimap-edge {
+  stroke: var(--tick);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.minimap-edge[data-near="true"] {
+  stroke: var(--grant);
+  stroke-width: var(--stroke-thin);
+}
+.minimap-dot {
+  fill: var(--stack);
+}
+.minimap-dot[data-focus="true"] {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+.minimap-view {
+  fill: var(--halo);
+  stroke: var(--focus);
+  stroke-width: var(--stroke-thin);
+  vector-effect: non-scaling-stroke;
+}
+
+.details {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.texture {
+  pointer-events: none;
+}
+.texture-dot {
+  fill: var(--grid-dot);
+  opacity: 0.6;
+}
+
+/* The details panel: its tab body, the rows to copy and the policy source. */
+.details-body,
+.copy-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.details-body {
+  gap: var(--space-3);
+}
+.copy-rows {
+  gap: 1px;
+}
+/* The policy file: numbered lines in their own scroll, lit rules tinted. */
+.policy-source {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  tab-size: 2;
+}
+/* A line nothing in the policy describes, said above the source. */
+.policy-source-note {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  background: var(--raised);
+  color: var(--muted);
+}
+.policy-source:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.policy-source-line {
+  display: flex;
+  gap: var(--space-3);
+  padding-right: var(--space-2);
+  white-space: pre;
+}
+.policy-source-line::before {
+  flex: none;
+  width: var(--source-gutter);
+  color: var(--faint);
+  text-align: right;
+  content: attr(data-n);
+}
+.policy-source-line[data-lit] {
+  background: var(--grant-soft);
+}
+.policy-source-line[data-lit]::before {
+  color: var(--grant);
+}
+.hj-comment {
+  color: var(--syntax-comment);
+}
+.hj-key {
+  color: var(--syntax-key);
+}
+.hj-string {
+  color: var(--syntax-string);
+}
+.hj-number {
+  color: var(--syntax-number);
+}
+.hj-literal {
+  color: var(--syntax-literal);
+}
+.hj-punct {
+  color: var(--syntax-punct);
+}
+/* The header and tabs stay put; the body scrolls beneath them (the policy
+   source scrolls itself, filling what is left). */
+.panel-body:has(> .details) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  overflow: hidden;
+}
+.details {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+}
+.details-body {
+  min-height: 0;
+  align-content: start;
+  overflow: hidden auto;
+}
+.details[data-tab="policy"] > .details-body {
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+/* Keep the panel's grids within the column. */
+.details,
+.details-body,
+.copy-rows {
+  grid-template-columns: minmax(0, 1fr);
+}
+.details .segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+}

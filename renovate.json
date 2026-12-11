@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "description": "Update the experimental runtime stack together",
+      "matchManagers": ["bun", "npm"],
+      "matchPackageNames": [
+        "effect",
+        "@effect/**",
+        "alchemy",
+        "@alchemy.run/**"
+      ],
+      "groupName": "Effect and Alchemy",
+      "groupSlug": "effect-alchemy"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+/* The loading skeleton (src/ui/loading/): the page's own chrome, inert. */
+
+/* Inert controls keep their loaded colours, so nothing changes on the swap. */
+.loading-skeleton .button:disabled,
+.loading-skeleton .sort-header:disabled,
+.loading-skeleton .search-field input:disabled {
+  color: inherit;
+  cursor: progress;
+}
+.loading-skeleton .sort-header[aria-pressed="true"] {
+  color: var(--ink);
+}
+.loading-skeleton .sidebar-body {
+  overflow: hidden;
+}

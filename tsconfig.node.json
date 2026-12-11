@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": false
+  },
+  "include": [
+    "alchemy.run.ts",
+    "actions",
+    "scripts",
+    "tests/github-preview.test.ts"
+  ]
+}

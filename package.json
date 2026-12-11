@@ -1,0 +1,43 @@
+{
+  "name": "tailnet-explorer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "alchemy dev --stage dev",
+    "test": "bun --no-env-file test",
+    "smoke:cloudflare": "bun scripts/smoke-cloudflare.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "build": "vite build",
+    "deploy": "alchemy deploy"
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@distilled.cloud/tailscale": "1.0.0-rc.23",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@alchemy.run/frontend-frameworks": "2.0.0-beta.88",
+    "@cloudflare/workers-types": "5.20261106.1",
+    "@effect/platform-bun": "4.2.1",
+    "@effect/platform-node": "4.2.1",
+    "@types/bun": "1.4.5",
+    "oxfmt": "0.76.0",
+    "oxlint": "1.91.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "overrides": {
+    "@effect/platform-bun": "4.2.1",
+    "@effect/platform-node": "4.2.1",
+    "@effect/platform-node-shared": "4.2.1",
+    "@effect/sql-d1": "4.2.1",
+    "@effect/sql-sqlite-do": "4.2.1",
+    "@effect/vitest": "4.2.1",
+    "effect": "4.2.1"
+  },
+  "packageManager": "bun@1.4.5"
+}

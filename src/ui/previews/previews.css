@@ -1,0 +1,117 @@
+/* PR policy previews: the banner over the page. */
+.app-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.app-frame > .home,
+.app-frame > .shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+/* The preview bar: amber, its text and controls in the bar's ink (shapes
+   unchanged). The PR's name is a link that truncates itself, so its focus
+   ring is not clipped. */
+.notice[data-preview-bar] {
+  border-color: var(--preview-rule);
+  background: var(--preview-bar);
+  color: var(--preview-ink);
+}
+.notice[data-preview-bar] > .button,
+.notice[data-preview-bar] .segmented {
+  border-color: var(--preview-rule);
+  background: none;
+  color: var(--preview-ink);
+}
+.notice[data-preview-bar] > .button[data-variant="icon"] {
+  border-color: transparent;
+}
+.notice[data-preview-bar] > .button:hover {
+  border-color: var(--preview-rule);
+  background: var(--preview-hover);
+}
+.notice[data-preview-bar] .segmented-option {
+  color: var(--preview-ink);
+}
+.notice[data-preview-bar] .segmented-option[data-active] {
+  font-weight: 650;
+}
+.notice[data-preview-bar] .segmented-pill {
+  border-color: var(--preview-rule);
+  background: var(--preview-pill);
+}
+.notice[data-preview-bar] .notice-text {
+  display: flex;
+  overflow: visible;
+}
+.preview-link {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a.preview-link:hover,
+a.preview-link:focus-visible {
+  text-decoration: underline;
+}
+.notice[data-preview-bar] a.preview-link:focus-visible {
+  outline-color: var(--preview-ink);
+}
+/* The rail's PR items take their change's colour. */
+.sidebar-item:is([data-kind="pr-gained"], [data-kind="pr-rule-added"]) > .icon {
+  color: var(--ok);
+}
+.sidebar-item:is([data-kind="pr-lost"], [data-kind="pr-rule-removed"]) > .icon {
+  color: var(--failure);
+}
+.sidebar-item:is([data-kind="pr-ports"], [data-kind="pr-rule-changed"])
+  > .icon {
+  color: var(--warn);
+}
+
+/* A preview's Changes mode (`.app-frame[data-preview-mode]`):
+   Focus draws changed pairs alone: gained lines green, lost lines red dashed
+   (the removed layer), port changes amber. A lit
+   line keeps its trace colour. */
+[data-preview-mode="changes"]
+  .links
+  > .link[data-change="added"]:not([data-lit]) {
+  --line: var(--ok);
+}
+[data-preview-mode="changes"]
+  .links
+  > .link[data-change="changed"]:not([data-lit]) {
+  --line: var(--warn);
+}
+[data-preview-mode="changes"] .links-removed .link {
+  --line: var(--failure);
+  opacity: 1;
+}
+[data-preview-mode="changes"] .links-removed .link path {
+  stroke-dasharray: 4 4;
+}
+
+/* Changes mode's legend entries for the changes on screen. */
+.legend li[data-change="added"] {
+  color: var(--ok);
+}
+.legend li[data-change="removed"] {
+  color: var(--failure);
+}
+.legend li[data-change="removed"] .legend-line {
+  stroke-dasharray: 4 4;
+}
+.legend li[data-change="changed"] {
+  color: var(--warn);
+}
+
+/* Lost pairs sit under the live lines and take no pointer. */
+.links-removed {
+  pointer-events: none;
+}
+.links-removed .link {
+  opacity: 0.35;
+}

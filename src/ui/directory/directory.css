@@ -1,0 +1,90 @@
+/* The home page: the rail beside a title bar, the filter bar and the list. */
+
+.home {
+  /* `--nav-size` is the dragged width, written by the rail's ResizeHandle. */
+  --rail: clamp(
+    var(--nav-min-width),
+    var(--nav-size, var(--nav-width)),
+    var(--nav-max-width)
+  );
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  height: 100dvh;
+  transition: grid-template-columns var(--rail-duration) ease;
+}
+.home:has(.sidebar[data-collapsed="true"]) {
+  grid-template-columns: var(--nav-width-collapsed) minmax(0, 1fr);
+}
+.home[data-resizing] {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home {
+    transition: none;
+  }
+}
+.home-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.directory {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.directory-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+.directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.directory-content {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+.directory-list {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  overflow: hidden;
+}
+.table[data-layout="all"],
+.table[data-layout="devices"] {
+  --cols: minmax(9rem, 2fr) minmax(8rem, 1.5fr) 3.5rem 4.5rem
+    minmax(6rem, 1.2fr) 10rem;
+}
+.table[data-layout="services"] {
+  --cols: minmax(12rem, 2fr) minmax(10rem, 1.5fr) minmax(10rem, 1.5fr);
+}
+@container (max-width: 700px) {
+  .table[data-layout="all"],
+  .table[data-layout="devices"] {
+    --cols: minmax(10rem, 1fr) 7rem;
+  }
+  .table[data-layout="services"] {
+    --cols: minmax(10rem, 1fr) minmax(7rem, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .home {
+    grid-template-columns: var(--nav-width-collapsed) minmax(0, 1fr);
+  }
+  .home .resize-handle {
+    display: none;
+  }
+}

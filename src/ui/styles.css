@@ -1,0 +1,275 @@
+:root {
+  color-scheme: light dark;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fog: #f7f5f4;
+  --grid-dot: #dbd6d4;
+  --panel: #faf9f8;
+  --raised: #ffffff;
+  --ink: #232222;
+  --muted: #5f5d5c;
+  --faint: #706e6d;
+  --attr-label: #5a6a8f;
+  --rule: #eeebea;
+  --guide: #dad6d5;
+  --tick: #afacab;
+  --grant: #3f5db3;
+  --grant-soft: #3f5db333;
+  --dir-out: #3f5db3;
+  --dir-in: #983705;
+  --dir-both: #8052a1;
+  --trace-src: #983705;
+  --trace-src-soft: #98370524;
+  --trace-dst: #0e6245;
+  --trace-dst-soft: #0e624524;
+  --hosting: #706e6d;
+  --ssh: #8052a1;
+  --internet: #b22d30;
+  --family-admin: #8052a1;
+  --family-service: #09825d;
+  --everything: #8052a1;
+  --family-tagged: #4b70cc;
+  --family-other: #706e6d;
+  --ok: #09825d;
+  --pending: #983705;
+  --failure: #b22d30;
+  --failure-soft: #b22d3014;
+  --warn: #8a5a00;
+  --warn-soft: #c2850c1f;
+  /* The PR preview bar: a solid amber strip, dark ink on it in both themes. */
+  --preview-bar: #c2850c;
+  --preview-ink: #1c1405;
+  --preview-rule: #1c140559;
+  --preview-hover: #ffffff33;
+  --preview-pill: #ffffff73;
+  --focus: #3f5db3;
+  --halo: #3f5db324;
+  --label-halo: #f7f5f4;
+  --hover: #eeebea;
+  --subrow: #f9f7f6;
+  --selected: #cedefd;
+  --shadow: #00000008;
+  --shadow-strong: #0000001f;
+  --flash: #f8e5b93d;
+  --palette-0: #09825d;
+  --palette-1: #bb5504;
+  --palette-2: #d04841;
+  --palette-3: #3f5db3;
+  --palette-4: #8052a1;
+  --palette-5: #444342;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --text-xs: 0.72rem;
+  --text-sm: 0.8rem;
+  --text-md: 0.85rem;
+  --control-height: 32px;
+  --control-height-sm: 28px;
+  --chip-size: 26px;
+  --dot-size: 8px;
+  --radius-xs: 2px;
+  --text-lg: 0.86rem;
+  --popup-width: 14rem;
+  --popup-max-width: 22rem;
+  --popup-height: 22rem;
+  --shadow-popup: 0 8px 24px var(--shadow-strong);
+  --focus-ring: 2px solid var(--focus);
+  --focus-offset: 2px;
+  --stroke-heavy: 2.2;
+  --stroke-medium: 1.8;
+  --stroke-light: 1.4;
+  --stroke-thin: 1.2;
+  --halo-width: 4px;
+  --outer-opacity: 0.6;
+  --far-opacity: 0.42;
+  --stroke-far: 1;
+  --text-node: 13px;
+  --text-caption: 10.5px;
+  --text-edge: 11.5px;
+  --text-edge-mono: 11px;
+  --text-edge-small: 10.5px;
+  --text-edge-outer: 10px;
+  --text-edge-far: 9px;
+  --chip-icon-size: 16px;
+  --field-height: 34px;
+  --field-padding: 0.65rem;
+  --icon-size: 18px;
+  --icon-button-size: 30px;
+  --zoom-width: 3.4rem;
+  --toast-bottom: 3.5rem;
+  --issue-card-width: 24rem;
+  /* HuJSON syntax colours, from the palette so dark mode follows it. */
+  --syntax-comment: var(--faint);
+  --syntax-key: var(--grant);
+  --syntax-string: var(--trace-dst);
+  --syntax-number: var(--trace-src);
+  --syntax-literal: var(--ssh);
+  --syntax-punct: var(--muted);
+  --source-gutter: 3ch;
+  --trail-link: 14px;
+  --trail-max: 14rem;
+  --radius-lg: 10px;
+  --canvas-gap: 0.9rem;
+  --text-node-focus: 15px;
+  --text-node-outer: 12px;
+  --text-node-far: 10.5px;
+  /* The left rail: 15% over its old 232px, resizable between 200px and 420px. */
+  --nav-width: 268px;
+  --nav-min-width: 200px;
+  --nav-max-width: 420px;
+  --nav-width-collapsed: 52px;
+  --nav-item-height: 32px;
+  --header-height: 52px;
+  /* The rail footer and the legend bar share a height, so their rules line up. */
+  --footer-height: 56px;
+  --segment-pad: 2px;
+  --segment-duration: 200ms;
+  --segment-ease: ease;
+  --rail-duration: 0.22s;
+  /* The details column: 30% over its old 300px, resizable between the old width and half the window. */
+  --details-width: 390px;
+  --details-min-width: 300px;
+  --details-max-width: 50vw;
+  --resize-hit: 8px;
+  --resize-line: 2px;
+  --sample-width: 28px;
+  --sample-height: 10px;
+  --detail-label-width: 5rem;
+  --node-stroke: 2;
+  --node-stroke-focus: 3;
+  --guide-dash: none;
+  --shadow-node: 0 4px 10px var(--shadow-strong);
+  --minimap-width: 220px;
+  --minimap-height: 140px;
+  --dim-opacity: 0.4;
+  --move-duration: 380ms;
+  --dim-duration: 180ms;
+  --move-ease: cubic-bezier(0.3, 0, 0.15, 1);
+  /* SVG user units: the invisible stroke a line is hovered and clicked by. */
+  --hit-width: 14;
+  --tip-width: 24rem;
+  --tip-room: 14rem;
+  --tip-offset: 1rem;
+  /* The loading skeleton. */
+  --shimmer-duration: 1.6s;
+  --skeleton-height: 0.7em;
+  --skeleton-2xs: 1rem;
+  --skeleton-xs: 2.5rem;
+  --skeleton-sm: 5rem;
+  --skeleton-md: 8rem;
+  --skeleton-lg: 12rem;
+  --row-fade: 0.08;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fog: #181717;
+    --grid-dot: #343232;
+    --panel: #1f1e1e;
+    --raised: #232222;
+    --ink: #faf9f8;
+    --muted: #afacab;
+    --faint: #949190;
+    --attr-label: #9aaed6;
+    --rule: #2e2d2d;
+    --guide: #2e2d2d;
+    --tick: #585757;
+    --grant: #85aaf5;
+    --grant-soft: #85aaf533;
+    --dir-out: #85aaf5;
+    --dir-in: #e5993e;
+    --dir-both: #be8fe1;
+    --trace-src: #e5993e;
+    --trace-src-soft: #e5993e2e;
+    --trace-dst: #33c27f;
+    --trace-dst-soft: #33c27f2e;
+    --hosting: #afacab;
+    --ssh: #be8fe1;
+    --internet: #f68f87;
+    --family-admin: #ae74d8;
+    --family-service: #33c27f;
+    --everything: #ae74d8;
+    --family-tagged: #6c94ec;
+    --family-other: #afacab;
+    --ok: #33c27f;
+    --pending: #e5993e;
+    --failure: #f68f87;
+    --failure-soft: #f68f871a;
+    --warn: #f2bd57;
+    --warn-soft: #f2bd571f;
+    --preview-bar: #f2bd57;
+    --preview-hover: #ffffff40;
+    --focus: #85aaf5;
+    --halo: #85aaf52e;
+    --label-halo: #181717;
+    --hover: #2e2d2d;
+    --subrow: #1f1e1e;
+    --selected: #19224a;
+    --shadow: #00000040;
+    --shadow-strong: #00000080;
+    --flash: #e5993e33;
+    --palette-0: #33c27f;
+    --palette-1: #e5993e;
+    --palette-2: #f68f87;
+    --palette-3: #85aaf5;
+    --palette-4: #be8fe1;
+    --palette-5: #afacab;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--fog);
+  color: var(--ink);
+  font: 400 13px/1.5 var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+code {
+  font: 0.92em var(--mono);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.app {
+  padding: 16px 24px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
