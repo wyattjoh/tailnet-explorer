@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: wyattjoh/tailnet-explorer/actions/preview@68c1ef3fb2cdae7c3632693490e51e10a253c365 # v0.1.1
+      - uses: wyattjoh/tailnet-explorer/actions/preview@1fb41d34f9b85c255faf79455e2baf74d9b0b9e0 # v0.2.0
         with:
           explorer-url: ${{ vars.EXPLORER_PREVIEW_URL }}
           preview-token: ${{ secrets.EXPLORER_PREVIEW_TOKEN }}
