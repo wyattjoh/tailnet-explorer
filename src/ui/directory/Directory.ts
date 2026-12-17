@@ -52,7 +52,12 @@ import {
   type PrChanges,
   viewMembers,
 } from "../previews/changes/rail.ts";
-import { changesMode, failureMessage, graphArgs } from "../previews/model.ts";
+import {
+  changesMode,
+  failureMessage,
+  graphArgs,
+  keepLastGraph,
+} from "../previews/model.ts";
 import { PreviewSession } from "../previews/PreviewStorage.ts";
 import { GetGraph } from "../queries/GetGraph.ts";
 import { AppRoute } from "../routes.ts";
@@ -197,7 +202,7 @@ export const DirectoryNoDeps = Html.component({
         Message.ChangedFilters({ change: patch });
       // What the open preview changes, for the rail's PR items.
       const loaded = (result: typeof h.queries.liveGraph) =>
-        AsyncResult.match(result, {
+        AsyncResult.match(keepLastGraph(result), {
           onInitial: () => undefined,
           onFailure: () => undefined,
           onSuccess: ({ value }) => value,
@@ -549,7 +554,7 @@ export const DirectoryNoDeps = Html.component({
         );
       };
 
-      return AsyncResult.match(h.queries.graph, {
+      return AsyncResult.match(keepLastGraph(h.queries.graph), {
         onInitial: () => Loading(h, { search: route.search }),
         onFailure: ({ cause }) =>
           page(

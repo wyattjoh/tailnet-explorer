@@ -49,7 +49,12 @@ import {
   changesGraph,
   changesOnScreen,
 } from "../previews/changes/changed.ts";
-import { changesMode, failureMessage, graphArgs } from "../previews/model.ts";
+import {
+  changesMode,
+  failureMessage,
+  graphArgs,
+  keepLastGraph,
+} from "../previews/model.ts";
 import { PreviewSession } from "../previews/PreviewStorage.ts";
 import { indexDiff } from "../previews/changes/diff.ts";
 import { prChanges, viewMembers } from "../previews/changes/rail.ts";
@@ -527,7 +532,7 @@ export const FocusNoDeps = Html.component({
         icon: "back",
         href: home,
       });
-      return AsyncResult.match(h.queries.graph, {
+      return AsyncResult.match(keepLastGraph(h.queries.graph), {
         onInitial: () => Loading(h, { search: route.search, home }),
         onFailure: ({ cause }) =>
           Page(h, {
@@ -540,7 +545,7 @@ export const FocusNoDeps = Html.component({
         onSuccess: ({ value }) => {
           const filters = filtersFromSearch(route.search);
           const loaded = (result: typeof h.queries.liveGraph) =>
-            AsyncResult.match(result, {
+            AsyncResult.match(keepLastGraph(result), {
               onInitial: () => undefined,
               onFailure: () => undefined,
               onSuccess: ({ value: graph }) => graph,

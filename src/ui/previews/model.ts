@@ -1,5 +1,7 @@
 import { Cause, Option } from "effect";
+import { AsyncResult } from "effect/reactivity";
 import type { PreviewSummary } from "../../previews.ts";
+import type { GraphData } from "../graph-schema.ts";
 import type { GraphError } from "../services/TailnetGraph.ts";
 import type { PreviewSession } from "./PreviewStorage.ts";
 
@@ -29,6 +31,22 @@ export const failureMessage = (cause: Cause.Cause<GraphError>): string =>
     onNone: () => COULD_NOT_READ,
     onSome: (error) => (error.status === 404 ? error.message : COULD_NOT_READ),
   });
+
+/**
+ * A graph read as a page shows it: when a refetch cannot reach the tailnet
+ * (502), the last graph stays up and the next poll tries again. Any other
+ * failure shows, such as a refused viewer or a preview that expired.
+ */
+export const keepLastGraph = (
+  result: AsyncResult.AsyncResult<GraphData, GraphError>,
+): AsyncResult.AsyncResult<GraphData, GraphError> =>
+  AsyncResult.isFailure(result) &&
+  Option.exists(
+    Cause.findErrorOption(result.cause),
+    (error) => error.status === 502,
+  )
+    ? Option.getOrElse(result.previousSuccess, () => result)
+    : result;
 
 /** A preview as the banner names it. */
 export const previewLabel = (preview: PreviewSummary) =>
