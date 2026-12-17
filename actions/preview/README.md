@@ -2,7 +2,7 @@
 
 Use this composite action in the repository that holds your tailnet policy. Enable previews on your Explorer deployment and set `EXPLORER_PREVIEW_URL` (a trusted HTTPS base URL) as a repository variable and `EXPLORER_PREVIEW_TOKEN` (the deployment's preview bearer token) as a secret. If Cloudflare Access protects the preview endpoint, configure a Service Auth policy for a service token and pass both Access inputs; otherwise omit both. The preview bearer token is still required. When using Access, set the URL to the Access-protected hostname, not a direct origin URL. The PR comment links to that configured hostname. Reviewers need their own access to open the link.
 
-Save the following as `.github/workflows/policy-preview.yml`. Replace `example/tailnet-explorer` and the example SHA with the Explorer action repository and a reviewed, full commit SHA.
+Save the following as `.github/workflows/policy-preview.yml`. The example pins the action to the v0.1.1 commit. Review that commit before using it, and keep a full commit SHA when you upgrade. If you run a fork, use its repository and commit instead.
 
 ```yaml
 name: Policy preview
@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: example/tailnet-explorer/actions/preview@0123456789abcdef0123456789abcdef01234567
+      - uses: wyattjoh/tailnet-explorer/actions/preview@68c1ef3fb2cdae7c3632693490e51e10a253c365 # v0.1.1
         with:
           explorer-url: ${{ vars.EXPLORER_PREVIEW_URL }}
           preview-token: ${{ secrets.EXPLORER_PREVIEW_TOKEN }}
