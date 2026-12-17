@@ -21,3 +21,7 @@ bun run smoke:cloudflare
 ```
 
 The smoke test uses the fixture and checks the shell and graph in the local Worker runtime. These checks do not verify a live deployment.
+
+## Releases
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) on `main`. [Release Please](https://github.com/googleapis/release-please) turns them into a release PR that updates `CHANGELOG.md` and the version in `package.json`. Merging that PR tags the version and publishes a GitHub release. The workflow then commits the release's version and SHA to the example in [the preview action's guide](actions/preview/README.md), so do not edit that pin by hand. Before 1.0, features and breaking changes bump the minor version and fixes bump the patch version.
