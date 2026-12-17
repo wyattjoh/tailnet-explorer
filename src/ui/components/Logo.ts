@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html";
 
-/** The official Tailscale mark, with variants for light and dark mode. */
+/** The project's mark, a hub and its peers, with variants for light and dark mode. */
 export const Logo = <M>(h: Html.H<M>) =>
   h.picture
     .class("logo")
