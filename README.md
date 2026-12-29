@@ -26,7 +26,7 @@ Run `bun run dev` and open <http://localhost:4411>. The `dev` script uses Alchem
 
 ## Deploy with live data
 
-Use a dedicated read-only Tailscale OAuth client and protect the Cloudflare Worker with a Cloudflare Access application. Grant access only to users who should see the full graph and policy; there is no per-viewer filtering. Follow the [Cloudflare deployment guide](docs/cloudflare.md) for configuration, required OAuth scopes, and verification and removal steps. Live deployment gates are not yet verified.
+Use a dedicated read-only Tailscale OAuth client and protect the Cloudflare Worker with a Cloudflare Access application. Grant access only to users who should see the full graph and policy; there is no per-viewer filtering. Follow the [Cloudflare deployment guide](docs/cloudflare.md) for configuration, required OAuth scopes, and steps for verification and removal. Live deployment gates are not yet verified.
 
 - [Security model and reporting](SECURITY.md)
 - [Optional policy previews](docs/previews.md)
